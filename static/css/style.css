@@ -1,0 +1,829 @@
+/* Global Reset & Base Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f4f6f9;
+    color: #2c3e50;
+    overflow-x: hidden;
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f2f6;
+}
+::-webkit-scrollbar-thumb {
+    background: #ced6e0;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #a4b0be;
+}
+
+/* App Container Layout */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar Navigation */
+.sidebar {
+    width: 260px;
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    flex-shrink: 0;
+}
+
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.logo-icon {
+    font-size: 28px;
+    color: #4f46e5;
+}
+
+.logo-text h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.logo-text span {
+    font-size: 10px;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 1px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: auto;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: #64748b;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.nav-item i {
+    font-size: 18px;
+}
+
+.nav-item:hover, .nav-item.active {
+    background-color: #f1f5f9;
+    color: #4f46e5;
+}
+
+.nav-item.active {
+    font-weight: 600;
+}
+
+.sidebar-status-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+}
+
+.status-header {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.health-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.health-item:last-child {
+    margin-bottom: 0;
+}
+
+.health-value {
+    font-weight: 600;
+    color: #334155;
+}
+
+.text-success {
+    color: #10b981 !important;
+}
+
+/* Main Content Area */
+.main-content {
+    flex-grow: 1;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-height: 100vh;
+    overflow-y: auto;
+}
+
+/* Header & Status Badge */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-info h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.header-info p {
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.driver-status-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    border: 1.5px solid;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+}
+
+.driver-status-badge.alert {
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+}
+
+.driver-status-badge.caution {
+    background-color: #fffbef;
+    border-color: #fde68a;
+    color: #b45309;
+}
+
+.driver-status-badge.danger {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+
+.pulse-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+    display: inline-block;
+    animation: blink 1.5s infinite ease-in-out;
+}
+
+/* Tab Switching Control */
+.tab-content {
+    display: none;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.tab-content.active {
+    display: flex;
+}
+
+/* Cards & Layout Grid */
+.card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.card-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.text-primary { color: #4f46e5; }
+.text-danger { color: #ef4444; }
+.text-orange { color: #f97316; }
+
+/* Grid columns layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.col-main, .col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Camera Stream Styles */
+.video-card {
+    padding: 16px;
+}
+
+.video-container {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #000000;
+    aspect-ratio: 4/3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border: 1px solid #e2e8f0;
+}
+
+.video-feed {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Real-Time Waveform Graph */
+.chart-card {
+    padding: 20px;
+}
+
+.chart-container {
+    width: 100%;
+    height: 160px;
+    position: relative;
+}
+
+/* circular Metrics & Dials */
+.metrics-card {
+    padding: 20px;
+}
+
+.metrics-grid {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin: 10px 0;
+    gap: 10px;
+}
+
+.metric-dial-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 30%;
+}
+
+.dial-svg-wrapper {
+    position: relative;
+    width: 75px;
+    height: 75px;
+}
+
+.dial-svg {
+    transform: rotate(-90deg);
+    width: 100%;
+    height: 100%;
+}
+
+.dial-bg {
+    fill: none;
+    stroke: #f1f5f9;
+    stroke-width: 8;
+}
+
+.dial-progress {
+    fill: none;
+    stroke: #4f46e5;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s ease;
+}
+
+.dial-value {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.dial-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-align: center;
+}
+
+.card-divider {
+    border: 0;
+    border-top: 1px solid #f1f5f9;
+    margin: 16px 0;
+}
+
+.telemetry-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.detail-item span {
+    color: #64748b;
+}
+
+.detail-item strong {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+/* Map Card */
+.map-card {
+    padding: 16px;
+}
+
+.map-body {
+    width: 100%;
+    height: 250px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.map-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 10px;
+    padding: 0 4px;
+}
+
+.map-legend span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Event Logs Card */
+.logs-card {
+    padding: 16px;
+}
+
+.logs-container {
+    width: 100%;
+    height: 140px;
+    overflow-y: auto;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.log-entry {
+    line-height: 1.4;
+}
+
+.log-info { color: #64748b; }
+.log-warning { color: #d97706; font-weight: 600; }
+.log-error { color: #dc2626; font-weight: 700; }
+.log-success { color: #059669; font-weight: 600; }
+
+/* Tables Layout (History) */
+.table-responsive {
+    overflow-x: auto;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+
+.data-table th, .data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.data-table th {
+    background-color: #f8fafc;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+/* Settings Forms */
+.settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.settings-column-right {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 15px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 12px;
+}
+
+.form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.form-group input {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    outline: none;
+    color: #334155;
+    transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+    border-color: #4f46e5;
+}
+
+.form-group input:disabled {
+    background-color: #f8fafc;
+    color: #94a3b8;
+    border-color: #cbd5e1;
+    cursor: not-allowed;
+}
+
+.contact-entry-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.contact-entry-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 12px;
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background-color: #4f46e5;
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: #4338ca;
+}
+
+.btn-danger {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: #dc2626;
+}
+
+.btn-warning {
+    background-color: #f59e0b;
+    color: #ffffff;
+}
+
+.btn-warning:hover {
+    background-color: #d97706;
+}
+
+.btn-success {
+    background-color: #10b981;
+    color: #ffffff;
+}
+
+.btn-success:hover {
+    background-color: #059669;
+}
+
+.btn-outline-danger {
+    border-color: #fca5a5;
+    background-color: transparent;
+    color: #ef4444;
+}
+
+.btn-outline-danger:hover {
+    background-color: #fef2f2;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 11px;
+    border-radius: 6px;
+}
+
+.btn-lg {
+    padding: 14px 28px;
+    font-size: 15px;
+    border-radius: 10px;
+}
+
+.btn-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* Badges */
+.badge {
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 20px;
+}
+
+.badge-primary {
+    background-color: #e0e7ff;
+    color: #4338ca;
+}
+
+.badge-outline {
+    border: 1.5px solid #cbd5e1;
+    color: #64748b;
+}
+
+/* Fullscreen Alarm modal */
+.alarm-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(12px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+
+.alarm-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 45px;
+    width: 90%;
+    max-width: 480px;
+    text-align: center;
+    border: 3px solid #ef4444;
+    box-shadow: 0 25px 50px -12px rgba(239, 68, 68, 0.4);
+    animation: scaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.alarm-siren-icon {
+    font-size: 64px;
+    color: #ef4444;
+    margin-bottom: 20px;
+}
+
+.alarm-card h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.alarm-card p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.alarm-prompt {
+    margin-top: 18px;
+    font-weight: 500;
+}
+
+.countdown-circle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 8px solid #fca5a5;
+    margin: 25px auto;
+    background-color: #fef2f2;
+}
+
+#alarm-timer-countdown {
+    font-size: 42px;
+    font-weight: 800;
+    color: #b91c1c;
+    line-height: 1;
+}
+
+.countdown-unit {
+    font-size: 9px;
+    font-weight: 800;
+    color: #f87171;
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+}
+
+.btn-alarm-respond {
+    width: 100%;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    margin-top: 10px;
+}
+
+/* Animations */
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.warning-blink {
+    animation: blink 1s infinite alternate;
+}
+
+@keyframes scaleUp {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Utility Styles */
+.mt-15 { margin-top: 15px; }
+.mt-20 { margin-top: 20px; }
+.mt-25 { margin-top: 25px; }
+.w-full { width: 100%; }
+
+/* Voice Assistant Styles */
+.voice-assistant-panel {
+    margin: 15px auto 25px auto;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: rgba(79, 70, 229, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 1px solid rgba(79, 70, 229, 0.1);
+    max-width: 320px;
+    transition: all 0.3s ease;
+}
+
+.mic-status-indicator {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #cbd5e1;
+    color: #475569;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.voice-status-content {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.voice-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #4f46e5;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.voice-status {
+    font-size: 12px;
+    font-weight: 500;
+    color: #334155;
+    transition: all 0.3s ease;
+}
+
+/* Pulsing audio wave animation for the listening indicator */
+@keyframes micPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 8px rgba(234, 88, 12, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(234, 88, 12, 0);
+    }
+}
+
+.mic-listening {
+    animation: micPulse 1.5s infinite;
+}

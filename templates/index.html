@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgeGuard – Driver Safety & Emergency Response System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <div class="logo-text">
+                    <h2>EdgeGuard</h2>
+                    <span>AI VEHICLE SAFETY</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="history">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Incident Logs</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="settings">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>System Settings</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-status-box">
+                <div class="status-header">System Health</div>
+                <div class="health-item">
+                    <span>Inference FPS</span>
+                    <span id="health-fps" class="health-value">0.0</span>
+                </div>
+                <div class="health-item">
+                    <span>GPS Signal</span>
+                    <span id="health-gps" class="health-value text-success"><i class="fa-solid fa-circle-dot"></i> Lock</span>
+                </div>
+                <div class="health-item">
+                    <span>SQLite Database</span>
+                    <span class="health-value text-success"><i class="fa-solid fa-check"></i> Connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Window Container -->
+        <main class="main-content">
+            <!-- Top Dashboard Header -->
+            <header class="top-bar">
+                <div class="header-info">
+                    <h1>Driver Safety Control Hub</h1>
+                    <p>Real-time computer vision analysis & emergency monitoring</p>
+                </div>
+                <div class="driver-status-badge alert" id="global-status-badge">
+                    <span class="pulse-indicator"></span>
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span id="global-status-text">DRIVER SAFE</span>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <!-- Column Left: Video Stream & Telemetry Graphs -->
+                    <div class="col-main">
+                        <!-- Camera Stream Card -->
+                        <div class="card video-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-video text-primary"></i> Real-Time Camera Stream</h3>
+                                <div class="stream-controls">
+                                    <span class="badge badge-outline" id="camera-source-label">Webcam Active</span>
+                                </div>
+                            </div>
+                            <div class="video-container">
+                                <img src="/video_feed" alt="Camera Stream" class="video-feed" id="video-feed-img">
+                            </div>
+                        </div>
+
+                        <!-- Real-time Scrolling Graph -->
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-area text-primary"></i> Telemetry Waveform History</h3>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="telemetryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column Right: Dials, Map, and Event Logs -->
+                    <div class="col-side">
+                        <!-- Gauges & Telemetry Values -->
+                        <div class="card metrics-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-gauge-high text-primary"></i> Live Driver Metrics</h3>
+                            </div>
+                            <div class="metrics-grid">
+                                <!-- Fatigue Dial -->
+                                <div class="metric-dial-box">
+                                    <div class="dial-svg-wrapper">
+                                        <svg class="dial-svg" viewBox="0 0 100 100">
+                                            <circle class="dial-bg" cx="50" cy="50" r="40"></circle>
+                                            <circle class="dial-progress" id="dial-fatigue" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                                        </svg>
+                                        <div class="dial-value" id="val-fatigue">0%</div>
+                                    </div>
+                                    <span class="dial-label">Fatigue Score</span>
+                                </div>
+
+                                <!-- EAR Dial -->
+                                <div class="metric-dial-box">
+                                    <div class="dial-svg-wrapper">
+                                        <svg class="dial-svg" viewBox="0 0 100 100">
+                                            <circle class="dial-bg" cx="50" cy="50" r="40"></circle>
+                                            <circle class="dial-progress" id="dial-ear" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                                        </svg>
+                                        <div class="dial-value" id="val-ear">0.0</div>
+                                    </div>
+                                    <span class="dial-label">Eye Ratio (EAR)</span>
+                                </div>
+
+                                <!-- MAR Dial -->
+                                <div class="metric-dial-box">
+                                    <div class="dial-svg-wrapper">
+                                        <svg class="dial-svg" viewBox="0 0 100 100">
+                                            <circle class="dial-bg" cx="50" cy="50" r="40"></circle>
+                                            <circle class="dial-progress" id="dial-mar" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                                        </svg>
+                                        <div class="dial-value" id="val-mar">0.0</div>
+                                    </div>
+                                    <span class="dial-label">Mouth Ratio (MAR)</span>
+                                </div>
+                            </div>
+
+                            <hr class="card-divider">
+
+                            <div class="telemetry-details">
+                                <div class="detail-item">
+                                    <span>Head Position</span>
+                                    <strong id="val-head-pos">Looking Road</strong>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Head Angles</span>
+                                    <strong id="val-head-angles">P: 0° | Y: 0° | R: 0°</strong>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Yawn Count</span>
+                                    <strong id="val-yawns">0 yawns</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Map Card -->
+                        <div class="card map-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-map-location-dot text-primary"></i> Emergency GPS Routing</h3>
+                                <span class="badge badge-primary" id="map-gps-coord">18.5913, 73.7389</span>
+                            </div>
+                            <div id="map-container" class="map-body"></div>
+                            <div class="map-legend">
+                                <span><i class="fa-solid fa-circle text-primary"></i> Vehicle</span>
+                                <span><i class="fa-solid fa-location-pin text-danger"></i> Hospital</span>
+                                <span><i class="fa-solid fa-location-pin text-orange"></i> Fire Station</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Telemetry Event Logs -->
+                        <div class="card logs-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-list-check text-primary"></i> Console Telemetry Logs</h3>
+                                <button class="btn btn-sm btn-outline-danger" id="btn-clear-logs">Clear</button>
+                            </div>
+                            <div class="logs-container" id="telemetry-logs-box">
+                                <div class="log-entry log-info">[00:00:00] System initialized. Camera thread listening...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: INCIDENT HISTORY -->
+            <section id="tab-history" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Logged Incidents & Safety Events</h2>
+                        <p>Telematics audits from SQLite storage</p>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Event Type</th>
+                                    <th>Score</th>
+                                    <th>Coordinates</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incidents-table-body">
+                                <tr>
+                                    <td colspan="6" class="text-center">Loading sqlite incident data logs...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="card mt-20">
+                    <div class="card-header">
+                        <h2>General Alert History Logs</h2>
+                        <p>Continuous status transition audits</p>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Alert Type</th>
+                                    <th>Fatigue Score</th>
+                                    <th>SMS Sent</th>
+                                    <th>SMS SID / Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alerts-table-body">
+                                <tr>
+                                    <td colspan="5" class="text-center">Loading SQLite alert logs...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: SETTINGS -->
+            <section id="tab-settings" class="tab-content">
+                <div class="settings-grid">
+                    <!-- Column Left: Driver Config -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Driver Details</h2>
+                            <p>Configure license and profile records</p>
+                        </div>
+                        <form id="driver-form" class="settings-form">
+                            <div class="form-group">
+                                <label for="driver-name">Driver Name</label>
+                                <input type="text" id="driver-name" value="Driver" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="driver-license">Driving License</label>
+                                <input type="text" id="driver-license" value="MH-12-EG-2026-89">
+                            </div>
+                            <div class="form-group">
+                                <label for="driver-plate">Vehicle Plate Number</label>
+                                <input type="text" id="driver-plate" value="MH-12-EG-4001">
+                            </div>
+                            <div class="form-group">
+                                <label for="driver-email">Driver Email</label>
+                                <input type="email" id="driver-email" value="driver@edgeguard.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="driver-phone">Driver Phone Number</label>
+                                <input type="text" id="driver-phone" value="+919999999999">
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Driver Profile</button>
+                        </form>
+                    </div>
+
+                    <!-- Column Right: Contacts Config & Simulators -->
+                    <div class="settings-column-right">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Emergency SOS Contacts</h2>
+                                <p>SMS notifications are sent to these numbers</p>
+                            </div>
+                            <form id="contacts-form" class="settings-form">
+                                <div class="contact-entry-card" data-index="0">
+                                    <h4>Primary Emergency Contact</h4>
+                                    <div class="form-group">
+                                        <input type="text" placeholder="Name" class="contact-name" value="Emergency Contact 1 (Family)">
+                                    </div>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <input type="text" placeholder="Relationship" class="contact-relation" value="Family">
+                                        </div>
+                                        <div class="form-group">
+                                            <input type="text" placeholder="Phone Number" class="contact-phone" value="+918888888888">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="contact-entry-card mt-15" data-index="1">
+                                    <h4>Secondary Emergency Contact</h4>
+                                    <div class="form-group">
+                                        <input type="text" placeholder="Name" class="contact-name" value="Emergency Contact 2 (Spouse)">
+                                    </div>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <input type="text" placeholder="Relationship" class="contact-relation" value="Spouse">
+                                        </div>
+                                        <div class="form-group">
+                                            <input type="text" placeholder="Phone Number" class="contact-phone" value="+917777777777">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary mt-15"><i class="fa-solid fa-users-line"></i> Save Contacts List</button>
+                            </form>
+                        </div>
+
+                        <!-- Twilio SMS Settings -->
+                        <div class="card mt-20">
+                            <div class="card-header">
+                                <h2>Twilio SMS Configuration</h2>
+                                <p>Enable real-time SMS notifications to your phone</p>
+                            </div>
+                            <form id="twilio-form" class="settings-form">
+                                <div class="form-group">
+                                    <label for="twilio-sid">Twilio Account SID</label>
+                                    <input type="text" id="twilio-sid" placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                                </div>
+                                <div class="form-group">
+                                    <label for="twilio-token">Twilio Auth Token</label>
+                                    <input type="password" id="twilio-token" placeholder="Your Twilio Authentication Token">
+                                </div>
+                                <div class="form-group">
+                                    <label for="twilio-from">Twilio Phone Number (Sender)</label>
+                                    <input type="text" id="twilio-from" placeholder="+12345678901">
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-key"></i> Save SMS Credentials</button>
+                            </form>
+                        </div>
+
+                        <!-- Google Maps API Settings -->
+                        <div class="card mt-20">
+                            <div class="card-header">
+                                <h2>Google Maps API Integration</h2>
+                                <p>Provide a Google Maps API Key to search hospitals & fire stations near driver</p>
+                            </div>
+                            <form id="google-maps-form" class="settings-form">
+                                <div class="form-group">
+                                    <label for="gmaps-key">Google Maps API Key</label>
+                                    <input type="password" id="gmaps-key" placeholder="AIzaSyYourGoogleMapsAPIKeyHere">
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-map-location"></i> Save Maps API Key</button>
+                            </form>
+                        </div>
+
+                        <!-- Hackathon Demo Simulator overrides -->
+                        <div class="card demo-card mt-20">
+                            <div class="card-header">
+                                <h2>Hackathon Demo Overrides</h2>
+                                <p>Simulate instant critical triggers to validate alarms & emergency workflows</p>
+                            </div>
+                            <div class="btn-grid">
+                                <button class="btn btn-danger" id="btn-trigger-accident"><i class="fa-solid fa-car-burst"></i> Simulate Crash Impact</button>
+                                <button class="btn btn-warning" id="btn-trigger-unconscious"><i class="fa-solid fa-user-injured"></i> Simulate Fainting/Unconsciousness</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- FULL SCREEN EMERGENCY COUNTDOWN OVERLAY -->
+    <div class="alarm-overlay" id="alarm-siren-modal">
+        <div class="alarm-card">
+            <div class="alarm-siren-icon">
+                <i class="fa-solid fa-triangle-exclamation warning-blink"></i>
+            </div>
+            <h2>CRITICAL ALERT</h2>
+            <p id="alarm-reason-text">Driver drowsiness or fainting detected!</p>
+            <p class="alarm-prompt">SMS and Emergency coordinates will be sent in:</p>
+            
+            <div class="countdown-circle">
+                <span id="alarm-timer-countdown">10</span>
+                <span class="countdown-unit">SECONDS</span>
+            </div>
+            
+            <!-- Voice Assistant Status Panel -->
+            <div class="voice-assistant-panel" id="voice-assistant-ui">
+                <div class="mic-status-indicator" id="voice-mic-indicator">
+                    <i class="fa-solid fa-microphone" id="voice-mic-icon"></i>
+                </div>
+                <div class="voice-status-content">
+                    <span class="voice-title">Voice Assistant</span>
+                    <span class="voice-status" id="voice-status-text">Inactive & Standby</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-lg btn-success btn-alarm-respond" id="btn-alarm-respond">
+                <i class="fa-solid fa-hand-holding-hand"></i> I AM RESPONSIVE (CANCEL ALARM)
+            </button>
+        </div>
+    </div>
+
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Custom JS logic -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local databases & secrets (contains API keys / Twilio credentials)
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+
+# IDE / OS files
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
